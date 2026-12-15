@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Opérations - Générateur d'exercices</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">+</span>
+        <div>
+          <p class="eyebrow">Générateur d'exercices</p>
+          <h1>Opérations</h1>
+        </div>
+      </div>
+      <button class="icon-button" id="printButton" type="button" title="Imprimer la fiche" aria-label="Imprimer la fiche">
+        <span aria-hidden="true">⌘</span>
+      </button>
+    </header>
+
+    <section class="operation-picker" aria-label="Choisir une opération">
+      <button class="operation-card active" type="button" data-operation="addition">
+        <span class="operation-symbol" aria-hidden="true">+</span>
+        <span>Additions</span>
+      </button>
+      <button class="operation-card" type="button" data-operation="soustraction">
+        <span class="operation-symbol" aria-hidden="true">−</span>
+        <span>Soustractions</span>
+      </button>
+      <button class="operation-card" type="button" data-operation="multiplication">
+        <span class="operation-symbol" aria-hidden="true">×</span>
+        <span>Multiplications</span>
+      </button>
+      <button class="operation-card" type="button" data-operation="division">
+        <span class="operation-symbol" aria-hidden="true">÷</span>
+        <span>Divisions</span>
+      </button>
+    </section>
+
+    <section class="workspace">
+      <aside class="settings-panel">
+        <div class="panel-heading">
+          <span class="step">1</span>
+          <h2>Paramètres</h2>
+        </div>
+
+        <label class="field">
+          <span>Nombre d'opérations</span>
+          <input id="exerciseCount" type="number" min="1" max="40" value="10">
+        </label>
+
+        <fieldset class="field">
+          <legend>Format</legend>
+          <div class="segmented">
+            <label><input type="radio" name="format" value="classic" checked><span>Classique</span></label>
+            <label><input type="radio" name="format" value="holes"><span>À trous</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="field" id="rangeFields">
+          <legend id="rangeLegend">Grandeur des nombres</legend>
+          <div class="range-row">
+            <label><span>Minimum</span><input id="minValue" type="number" value="0"></label>
+            <label><span>Maximum</span><input id="maxValue" type="number" value="20"></label>
+          </div>
+          <label class="field" id="secondRange">
+            <span id="secondLabel">Deuxième nombre maximum</span>
+            <input id="secondMax" type="number" value="20">
+          </label>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend>Affichage</legend>
+          <label class="toggle-row">
+            <input id="showAnswers" type="checkbox">
+            <span class="toggle"></span>
+            <span>Afficher les réponses</span>
+          </label>
+        </fieldset>
+
+        <button class="generate-button" id="generateButton" type="button">
+          <span aria-hidden="true">↻</span>
+          Générer la fiche
+        </button>
+      </aside>
+
+      <section class="preview-panel">
+        <div class="panel-heading preview-heading">
+          <div>
+            <span class="step">2</span>
+            <h2>Aperçu</h2>
+          </div>
+          <button class="text-button" id="shuffleButton" type="button">Nouveaux calculs</button>
+        </div>
+        <article class="worksheet" id="worksheet" aria-live="polite">
+          <header class="worksheet-header">
+            <div>
+              <p>Prénom :</p>
+              <p>Classe :</p>
+            </div>
+            <div>
+              <p>Date :</p>
+              <p>Score : ____ / ____</p>
+            </div>
+          </header>
+          <h3 id="worksheetTitle">Additions</h3>
+          <div class="problem-grid" id="problemGrid"></div>
+        </article>
+      </section>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
