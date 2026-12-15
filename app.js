@@ -17,6 +17,7 @@ const storageNotice = document.getElementById("storageNotice");
 const storageError = document.getElementById("storageError");
 let currentOperation = "addition";
 let currentProblems = [];
+let hasSubmitted = false;
 let storageReady = true;
 let playerData = { players: [], selectedPlayerId: "" };
 
@@ -38,6 +39,7 @@ const practiceMode = document.getElementById("practiceMode");
 const modeNote = document.getElementById("modeNote");
 const practiceActions = document.getElementById("practiceActions");
 const practiceMessage = document.getElementById("practiceMessage");
+const submitAnswersButton = document.getElementById("submitAnswersButton");
 const playerForm = document.getElementById("playerForm");
 const playerName = document.getElementById("playerName");
 const playerSelect = document.getElementById("playerSelect");
@@ -263,10 +265,12 @@ function generateWorksheet() {
   const count = Math.min(Math.max(Number(exerciseCount.value) || 10, 1), 40);
   exerciseCount.value = count;
   currentProblems = [];
+  hasSubmitted = false;
   problemGrid.innerHTML = "";
   worksheetTitle.textContent = operationNames[currentOperation];
   worksheetScore.textContent = "____ / ____";
-  document.getElementById("submitAnswersButton").disabled = false;
+  submitAnswersButton.textContent = "Vérifier mes réponses";
+  submitAnswersButton.disabled = false;
   practiceMessage.textContent = "Répondez à chaque opération, puis vérifiez vos réponses.";
   updateModeAvailability();
 
@@ -413,7 +417,11 @@ deletePlayerButton.addEventListener("click", () => {
   }
 });
 
-document.getElementById("submitAnswersButton").addEventListener("click", () => {
+submitAnswersButton.addEventListener("click", () => {
+  if (hasSubmitted) {
+    generateWorksheet();
+    return;
+  }
   if (!practiceMode.checked || !getSelectedPlayer()) return;
 
   const inputs = problemGrid.querySelectorAll(".practice-answer");
@@ -432,8 +440,9 @@ document.getElementById("submitAnswersButton").addEventListener("click", () => {
   });
 
   worksheetScore.textContent = `${correct} / ${currentProblems.length}`;
-  practiceMessage.textContent = `Résultat : ${correct} bonne${correct === 1 ? "" : "s"} réponse${correct === 1 ? "" : "s"} sur ${currentProblems.length}.`;
-  document.getElementById("submitAnswersButton").disabled = true;
+  practiceMessage.textContent = `Résultat : ${correct} bonne${correct === 1 ? "" : "s"} réponse${correct === 1 ? "" : "s"} sur ${currentProblems.length}. Cliquez sur « Nouvel exercice » pour continuer.`;
+  hasSubmitted = true;
+  submitAnswersButton.textContent = "Nouvel exercice";
 
   const selectedPlayer = getSelectedPlayer();
   const score = {
