@@ -18,6 +18,7 @@ const storageError = document.getElementById("storageError");
 let currentOperation = "addition";
 let currentProblems = [];
 let hasSubmitted = false;
+let practiceRequested = false;
 let storageReady = true;
 let playerData = { players: [], selectedPlayerId: "" };
 
@@ -355,11 +356,13 @@ document.querySelectorAll('input[name="format"]').forEach(input => {
 document.querySelectorAll('input[name="mode"]').forEach(input => {
   input.addEventListener("change", () => {
     if (input.value === "practice" && !getSelectedPlayer()) {
+      practiceRequested = true;
       document.querySelector('input[name="mode"][value="worksheet"]').checked = true;
       updateModeAvailability();
       if (storageReady) playerName.focus();
       return;
     }
+    practiceRequested = false;
     generateWorksheet();
   });
 });
@@ -390,6 +393,10 @@ playerForm.addEventListener("submit", event => {
     playerName.value = "";
     storageError.hidden = true;
     renderPlayers();
+    if (practiceRequested) {
+      practiceMode.checked = true;
+      practiceRequested = false;
+    }
     generateWorksheet();
   }
 });
@@ -397,6 +404,10 @@ playerForm.addEventListener("submit", event => {
 playerSelect.addEventListener("change", () => {
   const nextData = { ...playerData, selectedPlayerId: playerSelect.value };
   if (savePlayerData(nextData)) {
+    if (practiceRequested && getSelectedPlayer()) {
+      practiceMode.checked = true;
+      practiceRequested = false;
+    }
     renderPlayers();
     generateWorksheet();
   }
@@ -466,5 +477,8 @@ submitAnswersButton.addEventListener("click", () => {
 });
 
 loadPlayerData();
+if (getSelectedPlayer()) {
+  practiceMode.checked = true;
+}
 renderPlayers();
 generateWorksheet();
