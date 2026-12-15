@@ -53,6 +53,15 @@
         </label>
 
         <fieldset class="field">
+          <legend>Mode</legend>
+          <div class="segmented">
+            <label><input type="radio" name="mode" value="worksheet" checked><span>Fiche</span></label>
+            <label><input id="practiceMode" type="radio" name="mode" value="practice"><span>Répondre</span></label>
+          </div>
+          <p class="mode-note">Ajoutez ou sélectionnez un joueur pour activer le mode réponse.</p>
+        </fieldset>
+
+        <fieldset class="field">
           <legend>Format</legend>
           <div class="segmented">
             <label><input type="radio" name="format" value="classic" checked><span>Classique</span></label>
@@ -98,18 +107,55 @@
         <article class="worksheet" id="worksheet" aria-live="polite">
           <header class="worksheet-header">
             <div>
-              <p>Prénom :</p>
-              <p>Classe :</p>
+              <p>Joueur : <strong id="worksheetPlayer">________________</strong></p>
+              <p>Date : <span id="worksheetDate">________________</span></p>
             </div>
-            <div>
-              <p>Date :</p>
-              <p>Score : ____ / ____</p>
-            </div>
+            <p>Score : <strong id="worksheetScore">____ / ____</strong></p>
           </header>
           <h3 id="worksheetTitle">Additions</h3>
           <div class="problem-grid" id="problemGrid"></div>
+          <div class="practice-actions" id="practiceActions" hidden>
+            <p id="practiceMessage" aria-live="polite">Répondez à chaque opération, puis vérifiez vos réponses.</p>
+            <button class="generate-button" id="submitAnswersButton" type="button">Vérifier mes réponses</button>
+          </div>
         </article>
       </section>
+    </section>
+
+    <section class="players-panel" aria-labelledby="playersTitle">
+      <div class="panel-heading">
+        <span class="step">3</span>
+        <h2 id="playersTitle">Joueurs et scores</h2>
+      </div>
+      <div class="players-content">
+        <div class="player-controls">
+          <form id="playerForm" class="player-form">
+            <div class="field">
+              <label for="playerName">Ajouter un joueur</label>
+              <span class="inline-field">
+                <input id="playerName" type="text" maxlength="30" autocomplete="off" placeholder="Prénom">
+                <button class="secondary-button" type="submit">Ajouter</button>
+              </span>
+            </div>
+          </form>
+          <label class="field" for="playerSelect">
+            <span>Joueur sélectionné</span>
+            <select id="playerSelect" disabled>
+              <option value="">Aucun joueur</option>
+            </select>
+          </label>
+          <button class="text-button delete-player-button" id="deletePlayerButton" type="button" disabled>Supprimer ce joueur</button>
+          <p class="storage-notice" id="storageNotice" role="status">Les profils et scores restent enregistrés sur cet appareil.</p>
+          <p class="storage-error" id="storageError" role="alert" hidden></p>
+        </div>
+        <div class="score-panel">
+          <h3>Résultats récents</h3>
+          <p class="player-summary" id="playerSummary">Ajoutez un joueur pour commencer.</p>
+          <ol class="score-history" id="scoreHistory">
+            <li>Aucun score enregistré.</li>
+          </ol>
+        </div>
+      </div>
     </section>
   </main>
   <script src="app.js"></script>
