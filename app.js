@@ -21,6 +21,11 @@ let hasSubmitted = false;
 let practiceRequested = false;
 let storageReady = true;
 let playerData = { players: [], selectedPlayerId: "" };
+let displayTimer = null;
+let displayIndex = 0;
+let displayRemaining = 10;
+let displayPaused = false;
+let displayCorrections = false;
 
 const cards = document.querySelectorAll(".operation-card");
 const exerciseCount = document.getElementById("exerciseCount");
@@ -41,6 +46,21 @@ const modeNote = document.getElementById("modeNote");
 const practiceActions = document.getElementById("practiceActions");
 const practiceMessage = document.getElementById("practiceMessage");
 const submitAnswersButton = document.getElementById("submitAnswersButton");
+const displayMode = document.getElementById("displayMode");
+const displayActions = document.getElementById("displayActions");
+const startDisplayButton = document.getElementById("startDisplayButton");
+const displayOverlay = document.getElementById("displayOverlay");
+const closeDisplayButton = document.getElementById("closeDisplayButton");
+const displayPhase = document.getElementById("displayPhase");
+const displayProgress = document.getElementById("displayProgress");
+const displayExpression = document.getElementById("displayExpression");
+const displayAnswer = document.getElementById("displayAnswer");
+const displayCountdown = document.getElementById("displayCountdown");
+const previousDisplayButton = document.getElementById("previousDisplayButton");
+const pauseDisplayButton = document.getElementById("pauseDisplayButton");
+const nextDisplayButton = document.getElementById("nextDisplayButton");
+const displaySeconds = document.getElementById("displaySeconds");
+const correctionSeconds = document.getElementById("correctionSeconds");
 const playerForm = document.getElementById("playerForm");
 const playerName = document.getElementById("playerName");
 const playerSelect = document.getElementById("playerSelect");
@@ -133,18 +153,24 @@ function updateModeAvailability() {
   }
 
   const onlineMode = practiceMode.checked;
+  const displayOnlineMode = displayMode.checked;
   if (!storageReady) {
     modeNote.textContent = "Le stockage local est indisponible : les profils et les scores ne peuvent pas être enregistrés.";
   } else if (!hasSelectedPlayer) {
-    modeNote.textContent = "Ajoutez un joueur dans « Joueurs et scores » pour activer le mode réponse.";
+    modeNote.textContent = displayOnlineMode
+      ? "Affichez les opérations une par une, puis lancez les corrections."
+      : "Ajoutez un joueur dans « Joueurs et scores » pour activer le mode réponse.";
   } else if (onlineMode) {
     modeNote.textContent = "Saisissez vos réponses dans les champs sous les opérations, puis vérifiez-les.";
+  } else if (displayOnlineMode) {
+    modeNote.textContent = "Affichez les opérations une par une, puis lancez les corrections.";
   } else {
     modeNote.textContent = "Choisissez « Répondre » pour afficher les champs de saisie.";
   }
-  if (onlineMode) showAnswers.checked = false;
-  showAnswers.disabled = onlineMode;
+  if (onlineMode || displayOnlineMode) showAnswers.checked = false;
+  showAnswers.disabled = onlineMode || displayOnlineMode;
   practiceActions.hidden = !onlineMode;
+  displayActions.hidden = !displayOnlineMode;
   updateWorksheetHeader();
 }
 
@@ -344,6 +370,100 @@ cards.forEach(card => {
     currentOperation = card.dataset.operation;
     updateOperationSettings();
   });
+});
+
+function stopDisplayTimer() {
+  if (displayTimer) {
+    window.clearInterval(displayTimer);
+    displayTimer = null;
+  }
+}
+
+function showDisplaySlide(index, corrections = false) {
+  if (currentProblems.length === 0) return;
+
+  stopDisplayTimer();
+  displayIndex = Math.max(0, Math.min(index, currentProblems.length - 1));
+  displayCorrections = corrections;
+  displayPaused = false;
+  pauseDisplayButton.textContent = "Pause";
+
+  const problem = currentProblems[displayIndex];
+  displayExpression.textContent = problem.text;
+  displayAnswer.hidden = !corrections;
+
+  if (corrections) {
+    displayPhase.textContent = `Correction ${displayIndex + 1} / ${currentProblems.length}`;
+    displayAnswer.textContent = formatNumber(problem.answer);
+  } else {
+    displayPhase.textContent = `Opération ${displayIndex + 1} / ${currentProblems.length}`;
+  }
+
+  const total = currentProblems.length;
+  const slidePosition = displayIndex + (corrections ? total : 0);
+  displayProgress.style.width = `${((slidePosition + 1) / (total * 2)) * 100}%`;
+  displayRemaining = corrections
+    ? Math.min(Math.max(Number(correctionSeconds.value) || 5, 1), 120)
+    : Math.min(Math.max(Number(displaySeconds.value) || 10, 1), 120);
+  displayCountdown.textContent = `${displayRemaining} s`;
+
+  displayTimer = window.setInterval(() => {
+    if (displayPaused) return;
+    displayRemaining--;
+    displayCountdown.textContent = `${displayRemaining} s`;
+    if (displayRemaining <= 0) advanceDisplay();
+  }, 1000);
+}
+
+function advanceDisplay() {
+  if (displayCorrections) {
+    if (displayIndex < currentProblems.length - 1) {
+      showDisplaySlide(displayIndex + 1, true);
+    } else {
+      closeDisplay();
+    }
+    return;
+  }
+
+  if (displayIndex < currentProblems.length - 1) {
+    showDisplaySlide(displayIndex + 1, false);
+  } else {
+    showDisplaySlide(0, true);
+  }
+}
+
+function closeDisplay() {
+  stopDisplayTimer();
+  displayOverlay.hidden = true;
+  displayPaused = false;
+  document.exitFullscreen?.();
+}
+
+startDisplayButton.addEventListener("click", () => {
+  displayOverlay.hidden = false;
+  showDisplaySlide(0, false);
+  if (displayOverlay.requestFullscreen) {
+    displayOverlay.requestFullscreen().catch(() => {});
+  }
+});
+
+closeDisplayButton.addEventListener("click", closeDisplay);
+nextDisplayButton.addEventListener("click", advanceDisplay);
+previousDisplayButton.addEventListener("click", () => {
+  if (displayCorrections) {
+    showDisplaySlide(Math.max(displayIndex - 1, 0), true);
+  } else {
+    showDisplaySlide(Math.max(displayIndex - 1, 0), false);
+  }
+});
+pauseDisplayButton.addEventListener("click", () => {
+  displayPaused = !displayPaused;
+  pauseDisplayButton.textContent = displayPaused ? "Reprendre" : "Pause";
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && !displayOverlay.hidden) closeDisplay();
+  if (event.key === "ArrowRight" && !displayOverlay.hidden) advanceDisplay();
+  if (event.key === "ArrowLeft" && !displayOverlay.hidden) previousDisplayButton.click();
 });
 
 document.getElementById("generateButton").addEventListener("click", generateWorksheet);
