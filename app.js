@@ -35,6 +35,7 @@ const worksheetPlayer = document.getElementById("worksheetPlayer");
 const worksheetDate = document.getElementById("worksheetDate");
 const worksheetScore = document.getElementById("worksheetScore");
 const practiceMode = document.getElementById("practiceMode");
+const modeNote = document.getElementById("modeNote");
 const practiceActions = document.getElementById("practiceActions");
 const practiceMessage = document.getElementById("practiceMessage");
 const playerForm = document.getElementById("playerForm");
@@ -122,13 +123,22 @@ function updateWorksheetHeader() {
 
 function updateModeAvailability() {
   const hasSelectedPlayer = Boolean(getSelectedPlayer());
-  practiceMode.disabled = !storageReady || !hasSelectedPlayer;
+  practiceMode.disabled = !storageReady;
 
   if (practiceMode.checked && (!storageReady || !hasSelectedPlayer)) {
     document.querySelector('input[name="mode"][value="worksheet"]').checked = true;
   }
 
   const onlineMode = practiceMode.checked;
+  if (!storageReady) {
+    modeNote.textContent = "Le stockage local est indisponible : les profils et les scores ne peuvent pas être enregistrés.";
+  } else if (!hasSelectedPlayer) {
+    modeNote.textContent = "Ajoutez un joueur dans « Joueurs et scores » pour activer le mode réponse.";
+  } else if (onlineMode) {
+    modeNote.textContent = "Saisissez vos réponses dans les champs sous les opérations, puis vérifiez-les.";
+  } else {
+    modeNote.textContent = "Choisissez « Répondre » pour afficher les champs de saisie.";
+  }
   if (onlineMode) showAnswers.checked = false;
   showAnswers.disabled = onlineMode;
   practiceActions.hidden = !onlineMode;
@@ -339,7 +349,15 @@ document.querySelectorAll('input[name="format"]').forEach(input => {
   input.addEventListener("change", generateWorksheet);
 });
 document.querySelectorAll('input[name="mode"]').forEach(input => {
-  input.addEventListener("change", generateWorksheet);
+  input.addEventListener("change", () => {
+    if (input.value === "practice" && !getSelectedPlayer()) {
+      document.querySelector('input[name="mode"][value="worksheet"]').checked = true;
+      updateModeAvailability();
+      if (storageReady) playerName.focus();
+      return;
+    }
+    generateWorksheet();
+  });
 });
 
 playerForm.addEventListener("submit", event => {
