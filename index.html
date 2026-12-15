@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Opérations - Générateur d'exercices</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
   <main class="app-shell">
@@ -57,8 +57,9 @@
           <div class="segmented">
             <label><input type="radio" name="mode" value="worksheet" checked><span>Fiche</span></label>
             <label><input id="practiceMode" type="radio" name="mode" value="practice"><span>Répondre</span></label>
+            <label><input id="displayMode" type="radio" name="mode" value="display"><span>Affichage</span></label>
           </div>
-          <p class="mode-note" id="modeNote">Ajoutez un joueur dans « Joueurs et scores » pour activer le mode réponse.</p>
+          <p class="mode-note" id="modeNote">Choisissez « Affichage » pour présenter les opérations une par une.</p>
         </fieldset>
 
         <fieldset class="field">
@@ -88,6 +89,10 @@
             <span class="toggle"></span>
             <span>Afficher les réponses</span>
           </label>
+          <div class="display-timing">
+            <label><span>Temps par opération</span><input id="displaySeconds" type="number" min="1" max="120" value="10"> s</label>
+            <label><span>Temps par correction</span><input id="correctionSeconds" type="number" min="1" max="120" value="5"> s</label>
+          </div>
         </fieldset>
 
         <button class="generate-button" id="generateButton" type="button">
@@ -117,6 +122,10 @@
           <div class="practice-actions" id="practiceActions" hidden>
             <p id="practiceMessage" aria-live="polite">Répondez à chaque opération, puis vérifiez vos réponses.</p>
             <button class="generate-button" id="submitAnswersButton" type="button">Vérifier mes réponses</button>
+          </div>
+          <div class="display-actions" id="displayActions" hidden>
+            <p>Présentez chaque opération pendant quelques secondes, puis affichez les corrections.</p>
+            <button class="generate-button" id="startDisplayButton" type="button">Démarrer l’affichage</button>
           </div>
         </article>
       </section>
@@ -158,6 +167,23 @@
       </div>
     </section>
   </main>
-  <script src="app.js"></script>
+  <section class="display-overlay" id="displayOverlay" role="dialog" aria-modal="true" aria-label="Affichage des exercices" hidden>
+    <header class="display-topbar">
+      <span id="displayPhase">Opération 1 / 10</span>
+      <button class="display-close" id="closeDisplayButton" type="button" aria-label="Quitter l’affichage">×</button>
+    </header>
+    <div class="display-progress" aria-hidden="true"><span id="displayProgress"></span></div>
+    <div class="display-content">
+      <p class="display-expression" id="displayExpression"></p>
+      <p class="display-answer" id="displayAnswer" hidden></p>
+    </div>
+    <footer class="display-controls">
+      <span class="display-countdown" id="displayCountdown">10 s</span>
+      <button class="display-control" id="previousDisplayButton" type="button" aria-label="Affichage précédent">←</button>
+      <button class="display-control primary" id="pauseDisplayButton" type="button">Pause</button>
+      <button class="display-control" id="nextDisplayButton" type="button" aria-label="Affichage suivant">→</button>
+    </footer>
+  </section>
+  <script src="app.js?v=2"></script>
 </body>
 </html>
