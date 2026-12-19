@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Opérations - Générateur d'exercices</title>
-  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="stylesheet" href="styles.css?v=12">
 </head>
 <body>
   <main class="app-shell">
@@ -16,6 +16,10 @@
           <h1>Opérations</h1>
         </div>
       </div>
+      <p class="ai-badge">
+        <img src="logo-ia.svg" alt="" width="32" height="32">
+        <span>Co-construit<br>avec l'IA</span>
+      </p>
       <button class="icon-button" id="printButton" type="button" title="Imprimer la fiche" aria-label="Imprimer la fiche">
         <span aria-hidden="true">⌘</span>
       </button>
@@ -67,20 +71,36 @@
           <div class="segmented">
             <label><input type="radio" name="format" value="classic" checked><span>Classique</span></label>
             <label><input type="radio" name="format" value="holes"><span>À trous</span></label>
+            <label><input type="radio" name="format" value="stacked"><span>Posée</span></label>
+            <label><input type="radio" name="format" value="table"><span>Tableau</span></label>
           </div>
         </fieldset>
 
         <fieldset class="field" id="rangeFields">
-          <legend id="rangeLegend">Grandeur des nombres</legend>
-          <div class="range-row">
-            <label><span>Minimum</span><input id="minValue" type="number" value="0"></label>
-            <label><span>Maximum</span><input id="maxValue" type="number" value="20"></label>
+          <legend>Grandeur des nombres</legend>
+          <div class="range-group">
+            <p class="range-title" id="firstRangeTitle">1er terme</p>
+            <div class="range-row">
+              <label><span>Minimum</span><input id="minValue" type="number" value="0"></label>
+              <label><span>Maximum</span><input id="maxValue" type="number" value="20"></label>
+            </div>
           </div>
-          <label class="field" id="secondRange">
-            <span id="secondLabel">Deuxième nombre maximum</span>
-            <input id="secondMax" type="number" value="20">
-          </label>
+          <div class="range-group">
+            <p class="range-title" id="secondRangeTitle">2e terme</p>
+            <div class="range-row">
+              <label><span>Minimum</span><input id="secondMin" type="number" value="0"></label>
+              <label><span>Maximum</span><input id="secondMax" type="number" value="20"></label>
+            </div>
+          </div>
         </fieldset>
+
+        <div class="field" id="remainderField" hidden>
+          <label class="toggle-row">
+            <input id="allowRemainder" type="checkbox">
+            <span class="toggle"></span>
+            <span>Autoriser un reste</span>
+          </label>
+        </div>
 
         <fieldset class="field">
           <legend>Affichage</legend>
@@ -106,6 +126,10 @@
           <div>
             <span class="step">2</span>
             <h2>Aperçu</h2>
+            <figure class="qr-block" id="qrBlock" hidden>
+              <span class="qr-image" id="qrImage" role="img" aria-label="QR code de la fiche en cours"></span>
+              <figcaption>Scanner pour ouvrir cette fiche</figcaption>
+            </figure>
           </div>
           <button class="text-button" id="shuffleButton" type="button">Nouveaux calculs</button>
         </div>
@@ -127,6 +151,12 @@
             <p>Présentez chaque opération pendant quelques secondes, puis affichez les corrections.</p>
             <button class="generate-button" id="startDisplayButton" type="button">Démarrer l’affichage</button>
           </div>
+          <footer class="worksheet-footer">
+            <p class="ai-badge">
+              <img src="logo-ia.svg" alt="" width="24" height="24">
+              <span>Co-construit avec l'IA</span>
+            </p>
+          </footer>
         </article>
       </section>
     </section>
@@ -184,6 +214,7 @@
       <button class="display-control" id="nextDisplayButton" type="button" aria-label="Affichage suivant">→</button>
     </footer>
   </section>
-  <script src="app.js?v=2"></script>
+  <script src="qrcode.js"></script>
+  <script src="app.js?v=12"></script>
 </body>
 </html>
